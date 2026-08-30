@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Книжный уголок</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <div>
+                <div class="sidebar-brand">
+                    <div class="brand-icon">📖</div>
+                    <div class="brand-title">Книжный уголок</div>
+                </div>
+
+                <div class="sidebar-role-title">
+                    {% if session['user']['role'] == 'reader' %}
+                        Кабинет читателя
+                    {% elif session['user']['role'] == 'author' %}
+                        Кабинет автора
+                    {% elif session['user']['role'] == 'reviewer' %}
+                        Кабинет рецензента
+                    {% elif session['user']['role'] == 'moderator' %}
+                        Кабинет модератора
+                    {% endif %}
+                </div>
+
+                <nav class="sidebar-nav">
+                    {% if session['user']['role'] == 'reader' %}
+                        <a class="sidebar-link active" href="{{ url_for('reader.dashboard') }}">Мои полки</a>
+                        <a class="sidebar-link" href="{{ url_for('index') }}">Рекомендации</a>
+                        <a class="sidebar-link" href="{{ url_for('index') }}">Отзывы</a>
+                        <a class="sidebar-link" href="{{ url_for('index') }}">Статьи</a>
+
+                    {% elif session['user']['role'] == 'author' %}
+                        <a class="sidebar-link active" href="{{ url_for('author.dashboard') }}">Мои книги</a>
+                        <a class="sidebar-link" href="{{ url_for('author.dashboard') }}#create-book">Добавить книгу</a>
+                        <a class="sidebar-link" href="{{ url_for('author.dashboard') }}#drafts">Черновики</a>
+                        <a class="sidebar-link" href="{{ url_for('author.dashboard') }}#pending">Книги на модерации</a>
+
+                    {% elif session['user']['role'] == 'reviewer' %}
+                        <a class="sidebar-link active" href="{{ url_for('reviewer.dashboard') }}">Мои статьи</a>
+                        <a class="sidebar-link" href="{{ url_for('reviewer.dashboard') }}#create-article">Создать статью</a>
+                        <a class="sidebar-link" href="{{ url_for('reviewer.dashboard') }}#published">Опубликованные статьи</a>
+                        <a class="sidebar-link" href="{{ url_for('reviewer.dashboard') }}#drafts">Черновики</a>
+
+                    {% elif session['user']['role'] == 'moderator' %}
+                        <a class="sidebar-link active" href="{{ url_for('moderator.dashboard') }}">Книги на модерации</a>
+                        <a class="sidebar-link" href="{{ url_for('index') }}">Отзывы</a>
+                        <a class="sidebar-link" href="{{ url_for('index') }}">Пользователи</a>
+                        <a class="sidebar-link" href="{{ url_for('index') }}">История</a>
+                    {% endif %}
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a class="logout-link" href="{{ url_for('auth.logout') }}">Выйти</a>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash dashboard-flash">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

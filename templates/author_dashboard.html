@@ -1,0 +1,68 @@
+{% extends 'dashboard_base.html' %}
+
+{% block content %}
+    <h1 class="page-title">Мои книги</h1>
+    <p class="page-subtitle">Управляйте вашими произведениями и следите за их статусом</p>
+
+    <div class="top-action-row">
+        <h2 class="section-title">Список книг</h2>
+    </div>
+
+    {% if books %}
+        {% for book in books %}
+            <div class="list-card">
+                <div class="list-card-header">
+                    <div>
+                        <div class="list-card-title">{{ book.title }}</div>
+                        <div class="list-card-meta">Автор: {{ book.author_name }}</div>
+                        <div class="list-card-meta">Жанры: {{ book.genres or 'Не указаны' }}</div>
+                    </div>
+
+                    {% if book.moderation_status == 'approved' %}
+                        <span class="badge badge-approved">Одобрено</span>
+                    {% elif book.moderation_status == 'pending' %}
+                        <span class="badge badge-pending">На проверке</span>
+                    {% elif book.moderation_status == 'draft' %}
+                        <span class="badge badge-draft">Черновик</span>
+                    {% elif book.moderation_status == 'rejected' %}
+                        <span class="badge badge-rejected">Отклонено</span>
+                    {% endif %}
+                </div>
+
+                <p>{{ book.description or 'Описание пока не добавлено.' }}</p>
+
+                {% if book.moderation_status == 'draft' %}
+                    <div class="card-actions">
+                        <form method="post" action="{{ url_for('author.send_to_moderation', book_id=book.id) }}" class="inline-form">
+                            <button type="submit">Отправить на модерацию</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            У вас пока нет книг. Добавьте первую книгу.
+        </div>
+    {% endif %}
+
+    <div id="create-book" class="hidden-anchor"></div>
+    <div class="form-panel">
+        <h3>Добавить новую книгу</h3>
+        <form method="post">
+            <label>Название</label>
+            <input type="text" name="title" required>
+
+            <label>Автор</label>
+            <input type="text" name="author_name" required>
+
+            <label>Жанры</label>
+            <input type="text" name="genres">
+
+            <label>Описание</label>
+            <textarea name="description" rows="6"></textarea>
+
+            <button type="submit">Создать книгу</button>
+        </form>
+    </div>
+{% endblock %}

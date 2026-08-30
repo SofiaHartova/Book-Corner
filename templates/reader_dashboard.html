@@ -1,0 +1,106 @@
+{% extends 'dashboard_base.html' %}
+
+{% block content %}
+    <h1 class="page-title">Добро пожаловать!</h1>
+    <p class="page-subtitle">Откройте для себя новые книги и управляйте своей библиотекой</p>
+
+    <h2 class="section-title">Персональные рекомендации</h2>
+    <div class="recommend-grid">
+        {% for book in books[:3] %}
+            <div class="recommend-card">
+                <div class="recommend-book-title">{{ book.title }}</div>
+                <div class="recommend-book-author">{{ book.author_name }}</div>
+                <div class="rating">★ 4.8</div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="top-action-row">
+        <h2 class="section-title">Мои книжные полки</h2>
+    </div>
+
+    <div class="reader-shelves-row">
+        {% if shelves %}
+            {% for shelf in shelves %}
+                <div class="shelf-card">
+                    <h4>{{ shelf.name }}</h4>
+
+                    {% set ns = namespace(count=0) %}
+                    {% for item in shelf_books %}
+                        {% if item.shelf_id == shelf.id %}
+                            {% set ns.count = ns.count + 1 %}
+                        {% endif %}
+                    {% endfor %}
+
+                    <div class="stats-number">{{ ns.count }}</div>
+                    <div class="stats-label">книг</div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="shelf-card">
+                <h4>Полок пока нет</h4>
+                <div class="empty-text">Создайте первую полку ниже</div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="reader-extra-grid">
+        <div class="form-panel">
+            <h3>Создать полку</h3>
+            <form method="post">
+                <label>Название полки</label>
+                <input type="text" name="shelf_name" required>
+                <button type="submit">Создать полку</button>
+            </form>
+        </div>
+
+        <div class="soft-box">
+            <h4>Содержимое полок</h4>
+
+            {% if shelves %}
+                {% for shelf in shelves %}
+                    <div class="list-card compact-panel">
+                        <div class="list-card-title">{{ shelf.name }}</div>
+                        <ul>
+                            {% set ns = namespace(found=false) %}
+                            {% for item in shelf_books %}
+                                {% if item.shelf_id == shelf.id %}
+                                    {% set ns.found = true %}
+                                    <li>{{ item.title }}</li>
+                                {% endif %}
+                            {% endfor %}
+                            {% if not ns.found %}
+                                <li>Пока пусто</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-text">У вас пока нет полок.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="form-panel">
+        <h3>Добавить книгу на полку</h3>
+        <form method="post" action="{{ url_for('reader.add_book') }}">
+            <label>Полка</label>
+            <select name="shelf_id" required>
+                {% for shelf in shelves %}
+                    <option value="{{ shelf.id }}">{{ shelf.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Книга</label>
+            <input type="text" name="book_title" list="books-list" placeholder="Начните вводить название книги..." required>
+
+            <datalist id="books-list">
+                {% for book in books %}
+                    <option value="{{ book.title }}"></option>
+                {% endfor %}
+            </datalist>
+
+            <button type="submit">Добавить книгу</button>
+        </form>
+    </div>
+{% endblock %}

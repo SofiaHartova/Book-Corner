@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    {% if user %}
+        <div class="hero">
+            <h2>Здравствуйте, {{ user.username }}!</h2>
+            <p>Ваша роль: <strong>{{ user.role }}</strong></p>
+
+            {% if user.role == 'reader' %}
+                <a class="button-link" href="{{ url_for('reader.dashboard') }}">Перейти в кабинет читателя</a>
+            {% elif user.role == 'author' %}
+                <a class="button-link" href="{{ url_for('author.dashboard') }}">Перейти в кабинет автора</a>
+            {% elif user.role == 'reviewer' %}
+                <a class="button-link" href="{{ url_for('reviewer.dashboard') }}">Перейти в кабинет рецензента</a>
+            {% elif user.role == 'moderator' %}
+                <a class="button-link" href="{{ url_for('moderator.dashboard') }}">Перейти в кабинет модератора</a>
+            {% endif %}
+        </div>
+    {% else %}
+        <section class="hero">
+            <h2>Уютный сервис рекомендаций книг</h2>
+            <p>Каталог книг, личные полки, статьи и модерация в одном приложении.</p>
+            <a class="button-link" href="{{ url_for('auth.login') }}">Войти в систему</a>
+        </section>
+
+        <div class="card">
+            <h3 class="home-section-title">Что есть в системе</h3>
+            <ul class="home-list">
+                <li>каталог книг</li>
+                <li>личные книжные полки</li>
+                <li>статьи о книгах</li>
+                <li>модерация книг</li>
+            </ul>
+        </div>
+    {% endif %}
+{% endblock %}

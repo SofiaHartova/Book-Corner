@@ -1,0 +1,70 @@
+{% extends 'dashboard_base.html' %}
+
+{% block content %}
+    <h1 class="page-title">Мои статьи</h1>
+    <p class="page-subtitle">Создавайте рецензии и делитесь мнением о книгах</p>
+
+    <div class="top-action-row">
+        <h2 class="section-title">Список статей</h2>
+    </div>
+
+    {% if articles %}
+        {% for article in articles %}
+            <div class="list-card">
+                <div class="list-card-header">
+                    <div>
+                        <div class="list-card-title">{{ article.title }}</div>
+                        <div class="list-card-meta">
+                            Дата: {{ article.created_at[:10] if article.created_at else '—' }}
+                            &nbsp;&nbsp; Просмотры: {{ article.views }}
+                        </div>
+                    </div>
+
+                    {% if article.status == 'published' %}
+                        <span class="badge badge-approved">Опубликовано</span>
+                    {% elif article.status == 'draft' %}
+                        <span class="badge badge-draft">Черновик</span>
+                    {% elif article.status == 'pending' %}
+                        <span class="badge badge-pending">На модерации</span>
+                    {% endif %}
+                </div>
+
+                <div class="card-actions">
+                    <a class="button-secondary" href="{{ url_for('reviewer.edit_article', article_id=article.id) }}">Редактировать</a>
+                    <a class="button-secondary" href="{{ url_for('reviewer.preview_article', article_id=article.id) }}">Просмотреть</a>
+
+                    {% if article.status == 'draft' %}
+                        <form method="post" action="{{ url_for('reviewer.edit_article', article_id=article.id) }}" class="inline-form">
+                            <input type="hidden" name="title" value="{{ article.title }}">
+                            <input type="hidden" name="content" value="{{ article.content }}">
+                            <input type="hidden" name="action" value="send_to_moderation">
+                            <button type="submit">Отправить на модерацию</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            Пока статей нет. Создайте первую публикацию.
+        </div>
+    {% endif %}
+
+    <div id="quick-editor" class="hidden-anchor"></div>
+
+    <div class="form-panel">
+        <h3>Быстрый редактор</h3>
+        <form method="post">
+            <label>Заголовок статьи</label>
+            <input type="text" name="title" placeholder="Введите заголовок..." required>
+
+            <label>Текст статьи</label>
+            <textarea name="content" rows="8" placeholder="Начните писать..." required></textarea>
+
+            <div class="card-actions">
+                <button type="submit" name="action" value="save_draft" class="button-secondary">Сохранить черновик</button>
+                <button type="submit" name="action" value="send_to_moderation">Отправить на модерацию</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

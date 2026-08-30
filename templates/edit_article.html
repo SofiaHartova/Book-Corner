@@ -1,0 +1,21 @@
+{% extends 'dashboard_base.html' %}
+
+{% block content %}
+    <h1 class="page-title">Редактирование статьи</h1>
+    <p class="page-subtitle">Измените текст статьи и сохраните её как черновик или отправьте на модерацию</p>
+
+    <div class="form-panel">
+        <form method="post">
+            <label>Заголовок статьи</label>
+            <input type="text" name="title" value="{{ article.title }}" required>
+
+            <label>Текст статьи</label>
+            <textarea name="content" rows="10" required>{{ article.content }}</textarea>
+
+            <div class="card-actions">
+                <button type="submit" name="action" value="save_draft" class="button-secondary">Сохранить черновик</button>
+                <button type="submit" name="action" value="send_to_moderation">Отправить на модерацию</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

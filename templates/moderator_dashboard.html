@@ -1,0 +1,82 @@
+{% extends 'dashboard_base.html' %}
+
+{% block content %}
+    <h1 class="page-title">Модерация контента</h1>
+    <p class="page-subtitle">Проверяйте и одобряйте книги и статьи пользователей</p>
+
+    {% if books %}
+        <div class="form-panel">
+            <h3>Книги на модерации</h3>
+
+            {% for book in books %}
+                <div class="list-card">
+                    <div class="list-card-header">
+                        <div>
+                            <div class="list-card-title">{{ book.title }}</div>
+                            <div class="list-card-meta">Автор: {{ book.author_name }}</div>
+                            <div class="list-card-meta">Жанры: {{ book.genres or 'Не указаны' }}</div>
+                        </div>
+                        <span class="badge badge-pending">На проверке</span>
+                    </div>
+
+                    <p>{{ book.description or 'Описание отсутствует.' }}</p>
+
+                    <label>Причина отклонения (необязательно)</label>
+                    <textarea rows="4" placeholder="Укажите причину, если отклоняете книгу..."></textarea>
+
+                    <div class="card-actions">
+                        <form method="post" action="{{ url_for('moderator.approve', book_id=book.id) }}">
+                            <button type="submit" class="btn-success">Одобрить</button>
+                        </form>
+
+                        <form method="post" action="{{ url_for('moderator.reject', book_id=book.id) }}">
+                            <button type="submit" class="btn-danger">Отклонить</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if articles %}
+        <div class="form-panel">
+            <h3>Статьи на модерации</h3>
+
+            {% for article in articles %}
+                <div class="list-card">
+                    <div class="list-card-header">
+                        <div>
+                            <div class="list-card-title">{{ article.title }}</div>
+                            <div class="list-card-meta">
+                                Дата: {{ article.created_at[:10] if article.created_at else '—' }}
+                            </div>
+                        </div>
+                        <span class="badge badge-pending">На проверке</span>
+                    </div>
+
+                    <p>{{ article.content }}</p>
+
+                    <label>Причина отклонения (необязательно)</label>
+                    <textarea rows="4" placeholder="Укажите причину, если отклоняете статью..."></textarea>
+
+                    <div class="card-actions">
+                        <form method="post" action="{{ url_for('moderator.approve_article', article_id=article.id) }}">
+                            <button type="submit" class="btn-success">Одобрить</button>
+                        </form>
+
+                        <form method="post" action="{{ url_for('moderator.reject_article', article_id=article.id) }}">
+                            <button type="submit" class="btn-danger">Вернуть в черновики</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if not books and not articles %}
+        <div class="empty-state">
+            <h3>Модерация</h3>
+            <p>Сейчас нет материалов, ожидающих проверки.</p>
+        </div>
+    {% endif %}
+{% endblock %}

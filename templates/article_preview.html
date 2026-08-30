@@ -1,0 +1,30 @@
+{% extends 'dashboard_base.html' %}
+
+{% block content %}
+    <h1 class="page-title">{{ article.title }}</h1>
+    <p class="page-subtitle">Предпросмотр статьи</p>
+
+    <div class="list-card">
+        <div class="list-card-header">
+            <div class="list-card-meta">
+                Дата: {{ article.created_at[:10] if article.created_at else '—' }}
+                &nbsp;&nbsp; Просмотры: {{ article.views }}
+            </div>
+
+            {% if article.status == 'published' %}
+                <span class="badge badge-approved">Опубликовано</span>
+            {% elif article.status == 'draft' %}
+                <span class="badge badge-draft">Черновик</span>
+            {% elif article.status == 'pending' %}
+                <span class="badge badge-pending">На модерации</span>
+            {% endif %}
+        </div>
+
+        <p>{{ article.content }}</p>
+
+        <div class="card-actions">
+            <a class="button-secondary" href="{{ url_for('reviewer.edit_article', article_id=article.id) }}">Редактировать</a>
+            <a class="button-link" href="{{ url_for('reviewer.dashboard') }}">Назад к статьям</a>
+        </div>
+    </div>
+{% endblock %}
